@@ -1,36 +1,106 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# ship-fast-boilerplate
 
-## Getting Started
+Minimal Next.js 16 + Tailwind 4 landing page for validating product ideas fast. Pairs with [opportunity-radar](https://github.com/albertolive/opportunity-radar) — when the radar opens an issue with a new opportunity, you click **Use this template**, edit one JSON file, deploy. Live in under an hour.
 
-First, run the development server:
+## Why this exists
+
+Most SaaS boilerplates ship auth + databases + payments + dashboards. For validation-stage landing pages, that's 90% dead weight. This one has:
+
+- No auth, no database
+- One file to edit per idea: `content/opportunity.json`
+- Resend audience for email capture (3k emails/mo free)
+- Dynamic Open Graph image from the same JSON
+- Next.js 16 + React 19 + Tailwind 4 + Turbopack
+
+~15 files total. `pnpm install && pnpm dev` to start. `vercel --prod` to ship.
+
+## Use this template
+
+Click **Use this template** on GitHub, or:
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+gh repo create my-next-idea --template albertolive/ship-fast-boilerplate --public
+cd my-next-idea
+pnpm install
+cp .env.example .env.local   # fill in RESEND_API_KEY + RESEND_AUDIENCE_ID
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## Customize per landing page
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Edit [`content/opportunity.json`](./content/opportunity.json):
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```json
+{
+  "name": "Focus Timer Pro",
+  "tagline": "A Pomodoro timer that actually helps you focus",
+  "description": "Meta description for SEO, ~160 chars.",
+  "problem": { "headline": "...", "points": ["..."] },
+  "solution": { "headline": "...", "points": ["..."] },
+  "features": [{ "title": "...", "body": "..." }],
+  "faq": [{ "q": "...", "a": "..." }],
+  "cta": { "primary": "Join the waitlist", "placeholder": "you@example.com", "success": "You're in." },
+  "accentColor": "#6366f1",
+  "twitter": "@yourhandle"
+}
+```
 
-## Learn More
+All components (Hero, Problem/Solution, Features, FAQ, OG image, page title) read from this file. The `accentColor` drives the CTA button, hero gradient, and OG image. **No other files need editing for a new landing page.**
 
-To learn more about Next.js, take a look at the following resources:
+## Deploy
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+vercel --prod
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Set env vars in the Vercel dashboard:
+- `RESEND_API_KEY` (from https://resend.com/api-keys)
+- `RESEND_AUDIENCE_ID` (from https://resend.com/audiences)
+- `NEXT_PUBLIC_SITE_URL` (e.g., `https://my-idea.vercel.app`) — used for metadata
 
-## Deploy on Vercel
+Without Resend env vars the waitlist route runs in "stub" mode: accepts submissions but does not persist. Useful for preview deploys.
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Project layout
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```
+├── content/
+│   └── opportunity.json          # ← the only file you edit per idea
+├── src/
+│   ├── app/
+│   │   ├── layout.tsx            # metadata + font + accent colour
+│   │   ├── page.tsx              # composes landing sections
+│   │   ├── opengraph-image.tsx   # dynamic OG from opportunity.json
+│   │   ├── thanks/page.tsx       # post-signup confirmation
+│   │   └── api/waitlist/route.ts # POST → Resend audience
+│   ├── components/
+│   │   ├── Hero.tsx
+│   │   ├── ProblemSolution.tsx
+│   │   ├── Features.tsx
+│   │   ├── FAQ.tsx
+│   │   └── WaitlistForm.tsx
+│   └── lib/
+│       ├── opportunity.ts        # type + loader for opportunity.json
+│       └── resend.ts             # Resend client
+├── .env.example
+└── package.json
+```
+
+## Scripts
+
+```bash
+pnpm dev         # Next dev server on localhost:3000
+pnpm build       # production build
+pnpm typecheck   # tsc --noEmit
+pnpm lint        # eslint
+```
+
+## Extend it
+
+- **More visual polish** → `pnpm dlx shadcn@latest init` to add shadcn/ui components; copy Magic UI (https://magicui.design) animations.
+- **Analytics** → `pnpm add @vercel/analytics` then `<Analytics />` in `layout.tsx`.
+- **Error tracking** → `pnpm dlx @sentry/wizard@latest -i nextjs`.
+- **Validated** (≥50 waitlist signups in 7 days)? → add auth/DB/Stripe at that point. Don't speculate before.
+
+## License
+
+MIT.
