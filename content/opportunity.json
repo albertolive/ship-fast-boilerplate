@@ -2,6 +2,8 @@
   "name": "Your Product Name",
   "tagline": "The fastest way to solve X",
   "description": "A one-line meta description for SEO, up to ~160 chars.",
+  "category": "SaaS",
+  "pricing": { "offer": "Free to start", "currency": "USD" },
   "problem": {
     "headline": "The old way is broken",
     "points": [
@@ -34,5 +36,10 @@
     "success": "You're in. We'll email you at launch."
   },
   "accentColor": "#6366f1",
-  "twitter": "@yourhandle"
+  "twitter": "@yourhandle",
+  "organization": {
+    "name": "Your Org or Individual Name",
+    "url": "",
+    "sameAs": []
+  }
 }
